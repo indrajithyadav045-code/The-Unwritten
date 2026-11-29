@@ -35,7 +35,7 @@ export const DEFAULT_AUTOMATION_SETTINGS: AutomationSettings = {
 };
 
 const STORAGE_KEYS = {
-  ARTICLES: 'the_unwritten_articles_v2',
+  ARTICLES: 'the_unwritten_articles_v3',
   CATEGORIES: 'the_unwritten_categories_v2',
   AUTHORS: 'the_unwritten_authors_v2',
   SETTINGS: 'the_unwritten_settings_v2',
@@ -134,15 +134,7 @@ class StorageService {
       }
     }
     if (list.length === 0) {
-      list = this.getLocal<Article[]>(STORAGE_KEYS.ARTICLES, INITIAL_ARTICLES);
-    }
-
-    // Ensure all 8 baseline editorial articles exist in the archive
-    const existingIds = new Set(list.map(a => a.id));
-    for (const initArt of INITIAL_ARTICLES) {
-      if (!existingIds.has(initArt.id)) {
-        list.push(initArt);
-      }
+      list = this.getLocal<Article[]>(STORAGE_KEYS.ARTICLES, []);
     }
 
     // Ensure founder portrait is always the verified photo
@@ -213,6 +205,11 @@ class StorageService {
       }
     }
     return true;
+  }
+
+  public clearAllArticles(): void {
+    this.setLocal(STORAGE_KEYS.ARTICLES, []);
+    localStorage.removeItem('the_unwritten_articles_v2');
   }
 
   public async incrementViews(slug: string): Promise<void> {

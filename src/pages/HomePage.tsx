@@ -62,15 +62,49 @@ export const HomePage: React.FC = () => {
           <div className="w-16 h-px bg-editorial-accent/50 mx-auto mt-4" />
         </section>
 
-        {/* 1. HERO FEATURED ARTICLE */}
-        {featuredArticle && (
-          <section aria-label="Lead Story">
-            <ArticleCard article={featuredArticle} variant="hero" />
+        {/* 1. HERO FEATURED ARTICLE / EMPTY STATE */}
+        {articles.length === 0 ? (
+          <section className="py-20 px-6 max-w-2xl mx-auto text-center bg-white border border-editorial-border rounded-sm shadow-sm space-y-4">
+            <div className="w-12 h-12 rounded-full bg-parchment-200 text-editorial-accent flex items-center justify-center mx-auto">
+              <Sparkles className="w-6 h-6" />
+            </div>
+            <h2 className="font-serif text-2xl md:text-3xl font-medium text-editorial-dark">
+              The Printing Presses are Poised
+            </h2>
+            <p className="font-serif italic text-base text-editorial-muted leading-relaxed">
+              &ldquo;Every thought deserves a story.&rdquo;
+            </p>
+            <p className="font-sans text-xs text-editorial-charcoal leading-relaxed max-w-md mx-auto">
+              Pre-loaded demo essays have been cleared. The inaugural editions are currently being researched, written, and curated by Founder &amp; Editor-in-Chief Indrajit Yadav.
+            </p>
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/about"
+                className="px-4 py-2 bg-editorial-dark text-parchment-50 text-xs font-sans uppercase tracking-wider font-semibold hover:bg-editorial-accent transition-colors"
+              >
+                Read Manifesto
+              </Link>
+              <Link
+                to="/founder"
+                className="px-4 py-2 bg-parchment-100 border border-editorial-border text-editorial-dark text-xs font-sans uppercase tracking-wider font-semibold hover:bg-parchment-200 transition-colors"
+              >
+                Founder Profile
+              </Link>
+            </div>
           </section>
+        ) : (
+          featuredArticle && (
+            <section aria-label="Lead Story">
+              <ArticleCard article={featuredArticle} variant="hero" />
+            </section>
+          )
         )}
 
-        {/* 2. EDITOR'S PICKS & TRENDING ESSAYS (Split Editorial Section) */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 pt-4">
+        {/* 2, 3, 4. EDITORIAL SECTIONS (Shown when articles exist) */}
+        {articles.length > 0 && (
+          <>
+            {/* 2. EDITOR'S PICKS & TRENDING ESSAYS (Split Editorial Section) */}
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 pt-4">
           
           {/* Left Column: Editor's Picks (Large Cards) */}
           <div className="lg:col-span-8 space-y-8">
@@ -251,6 +285,8 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
         </section>
+        </>
+        )}
 
         {/* 5. NEWSLETTER SUBSCRIPTION SECTION */}
         <section aria-label="Newsletter">

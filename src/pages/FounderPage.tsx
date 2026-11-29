@@ -199,11 +199,19 @@ export const FounderPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {articles.map((article) => (
-              <ArticleCard key={article.id} article={article} variant="standard" />
-            ))}
-          </div>
+          {articles.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {articles.map((article) => (
+                <ArticleCard key={article.id} article={article} variant="standard" />
+              ))}
+            </div>
+          ) : (
+            <div className="py-12 text-center bg-white border border-editorial-border p-6 rounded-sm">
+              <p className="font-serif italic text-sm text-editorial-muted">
+                Inaugural essays by Indrajit Yadav are currently in final preparation and will be published shortly.
+              </p>
+            </div>
+          )}
         </section>
 
       </div>

@@ -25,7 +25,7 @@ export const CategoriesPage: React.FC = () => {
         {/* Header */}
         <div className="border-b border-editorial-border pb-8 text-center max-w-3xl mx-auto">
           <p className="text-[11px] uppercase tracking-widest text-editorial-accent font-sans font-semibold mb-2">
-            The Seven Editorial Desks
+            The Eight Editorial Desks
           </p>
           <h1 className="font-display text-3xl md:text-5xl text-editorial-dark font-medium">
             Curated Categories & Archives
