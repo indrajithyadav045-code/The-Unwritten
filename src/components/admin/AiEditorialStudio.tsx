@@ -217,7 +217,7 @@ export const AiEditorialStudio: React.FC<AiEditorialStudioProps> = ({
       const errMsg: ChatMessage = {
         id: `err-${Date.now()}`,
         role: 'assistant',
-        content: `Error connecting to Groq API: ${err instanceof Error ? err.message : 'Unknown error'}. Check server authorization.`,
+        content: err instanceof Error ? err.message : 'Error connecting to Groq API. Please verify server configuration.',
         timestamp: new Date().toISOString(),
       };
       setChatMessages([...next, errMsg]);

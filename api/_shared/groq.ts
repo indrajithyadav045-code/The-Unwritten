@@ -44,7 +44,15 @@ export async function callGroqChat(options: {
   maxTokens?: number;
   jsonMode?: boolean;
 }): Promise<string> {
-  const apiKey = GROQ_CONFIG.apiKey;
+  const apiKey = (
+    process.env.GROQ_API_KEY ||
+    process.env.GROQ_KEY ||
+    process.env.GROQ_API_TOKEN ||
+    process.env.VITE_GROQ_API_KEY ||
+    GROQ_CONFIG.apiKey ||
+    ''
+  ).trim();
+
   if (!apiKey) {
     throw new Error('Groq API Key is not configured in server environment.');
   }

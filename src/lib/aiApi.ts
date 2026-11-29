@@ -57,11 +57,42 @@ export interface NewsScanResponse {
 class AiApiService {
   private getAuthHeader(): Record<string, string> {
     const token = sessionStorage.getItem('the_unwritten_admin_auth_passphrase') || 'unwritten2026';
-    return {
+    const customGroqKey = localStorage.getItem('the_unwritten_groq_api_key') || sessionStorage.getItem('the_unwritten_groq_api_key') || '';
+    const headers: Record<string, string> = {
       'Authorization': `Bearer ${token}`,
       'x-admin-passphrase': token,
       'Content-Type': 'application/json',
     };
+    if (customGroqKey) {
+      headers['x-groq-key'] = customGroqKey;
+    }
+    return headers;
+  }
+
+  private async parseResponseError(response: Response, defaultPrefix: string): Promise<string> {
+    try {
+      const text = await response.text();
+      try {
+        const json = JSON.parse(text);
+        if (json.error) {
+          const detail = json.details ? ` (${json.details})` : '';
+          const hint = json.hint ? ` - Hint: ${json.hint}` : '';
+          return `${json.error}${detail}${hint}`;
+        }
+      } catch {
+        if (text && text.trim().length > 0) {
+          if (text.includes('<html') || text.includes('<!DOCTYPE')) {
+            const titleMatch = text.match(/<title>([^<]+)<\/title>/i);
+            const title = titleMatch ? titleMatch[1].trim() : '';
+            return `Server error ${response.status}${title ? `: ${title}` : ''}`;
+          }
+          return text.slice(0, 250);
+        }
+      }
+    } catch {
+      // Fall through
+    }
+    return `${defaultPrefix} (${response.status})`;
   }
 
   /**
@@ -140,8 +171,8 @@ class AiApiService {
     });
 
     if (!response.ok) {
-      const err = await response.json().catch(() => ({}));
-      throw new Error(err.error || `Admin API Error ${response.status}`);
+      const errorMessage = await this.parseResponseError(response, 'Admin API Error');
+      throw new Error(errorMessage);
     }
 
     return response.json();
@@ -172,8 +203,8 @@ class AiApiService {
     });
 
     if (!response.ok) {
-      const err = await response.json().catch(() => ({}));
-      throw new Error(err.error || `Article generation failed (${response.status})`);
+      const errorMessage = await this.parseResponseError(response, 'Article generation failed');
+      throw new Error(errorMessage);
     }
 
     return response.json();
@@ -195,8 +226,8 @@ class AiApiService {
     });
 
     if (!response.ok) {
-      const err = await response.json().catch(() => ({}));
-      throw new Error(err.error || `Rewrite failed (${response.status})`);
+      const errorMessage = await this.parseResponseError(response, 'Rewrite failed');
+      throw new Error(errorMessage);
     }
 
     return response.json();
@@ -217,8 +248,8 @@ class AiApiService {
     });
 
     if (!response.ok) {
-      const err = await response.json().catch(() => ({}));
-      throw new Error(err.error || `Suggestions failed (${response.status})`);
+      const errorMessage = await this.parseResponseError(response, 'Suggestions failed');
+      throw new Error(errorMessage);
     }
 
     return response.json();
@@ -240,8 +271,8 @@ class AiApiService {
     });
 
     if (!response.ok) {
-      const err = await response.json().catch(() => ({}));
-      throw new Error(err.error || `News scan failed (${response.status})`);
+      const errorMessage = await this.parseResponseError(response, 'News scan failed');
+      throw new Error(errorMessage);
     }
 
     return response.json();
