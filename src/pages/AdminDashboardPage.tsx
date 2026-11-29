@@ -10,6 +10,7 @@ import { slugify, formatDate, calculateReadingTime } from '../lib/utils';
 import { MarkdownRenderer } from '../components/article/MarkdownRenderer';
 import { SeoHead } from '../components/common/SeoHead';
 import { isSupabaseConfigured, SUPABASE_SQL_SCHEMA } from '../lib/supabase';
+import { AiEditorialStudio } from '../components/admin/AiEditorialStudio';
 
 export const AdminDashboardPage: React.FC = () => {
   // Authentication State
@@ -20,7 +21,7 @@ export const AdminDashboardPage: React.FC = () => {
   const [authError, setAuthError] = useState('');
 
   // Dashboard Tab
-  const [activeTab, setActiveTab] = useState<'articles' | 'editor' | 'subscribers' | 'settings' | 'schema'>('articles');
+  const [activeTab, setActiveTab] = useState<'articles' | 'editor' | 'ai_studio' | 'subscribers' | 'settings' | 'schema'>('articles');
 
   // Data
   const [articles, setArticles] = useState<Article[]>([]);
@@ -74,6 +75,7 @@ export const AdminDashboardPage: React.FC = () => {
     if (isAuthorized) {
       setIsAuthenticated(true);
       sessionStorage.setItem('the_unwritten_admin_auth', 'true');
+      sessionStorage.setItem('the_unwritten_admin_auth_passphrase', passphrase.trim());
       setAuthError('');
     } else {
       setAuthError('Invalid credentials. Access denied.');
@@ -83,6 +85,7 @@ export const AdminDashboardPage: React.FC = () => {
   const handleLogout = () => {
     setIsAuthenticated(false);
     sessionStorage.removeItem('the_unwritten_admin_auth');
+    sessionStorage.removeItem('the_unwritten_admin_auth_passphrase');
   };
 
   // Editor Actions
@@ -361,6 +364,21 @@ Continue unfolding your perspective...`,
             >
               <Edit className="w-4 h-4" />
               <span>Editor & Preview</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('ai_studio')}
+              className={`pb-2.5 transition-colors border-b-2 flex items-center gap-2 ${
+                activeTab === 'ai_studio'
+                  ? 'border-editorial-accent text-editorial-accent'
+                  : 'border-transparent text-editorial-muted hover:text-editorial-dark'
+              }`}
+            >
+              <Sparkles className="w-4 h-4 text-editorial-accent" />
+              <span>AI Editorial Studio</span>
+              <span className="px-1.5 py-0.5 bg-editorial-accent/10 text-editorial-accent text-[9px] rounded-sm font-bold uppercase">
+                Groq
+              </span>
             </button>
 
             <button
@@ -1216,6 +1234,19 @@ Continue unfolding your perspective...`,
               </pre>
             </div>
           </div>
+        )}
+
+        {/* 6. AI EDITORIAL STUDIO & AUTOMATED NEWS DASHBOARD TAB */}
+        {activeTab === 'ai_studio' && (
+          <AiEditorialStudio
+            categories={categories}
+            onOpenArticleInEditor={(art) => {
+              setEditingArticle(art);
+              setActiveTab('editor');
+            }}
+            onRefreshArticles={refreshData}
+            showNotification={showNotification}
+          />
         )}
 
       </div>

@@ -1,11 +1,12 @@
 export type CategoryId = 
-  | 'technology-ai'
-  | 'science-innovation'
   | 'cinema-filmmaking'
   | 'culture-society'
   | 'ideas-perspectives'
+  | 'technology-ai'
+  | 'books-literature'
   | 'personal-stories'
-  | 'engineering-education';
+  | 'engineering-education'
+  | 'science-innovation';
 
 export interface Category {
   id: CategoryId;
@@ -58,7 +59,7 @@ export interface Article {
   readingTime: number; // minutes
   publishedAt: string; // ISO string
   scheduledAt?: string; // Optional future publication date
-  status: 'published' | 'draft' | 'scheduled';
+  status: 'published' | 'draft' | 'scheduled' | 'pending_review' | 'archived';
   featured?: boolean;
   editorsPick?: boolean;
   trending?: boolean;
@@ -66,6 +67,65 @@ export interface Article {
   clapsCount: number;
   tags: string[];
   seo?: SeoMetadata;
+  sourceLinks?: string[];
+  sourceName?: string;
+  sourcePublishedAt?: string;
+  aiGenerated?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+  timestamp: string;
+  suggestedArticles?: {
+    title: string;
+    slug: string;
+    categoryName: string;
+    readingTime: number;
+  }[];
+  isTyping?: boolean;
+}
+
+export interface NewsStory {
+  id: string;
+  title: string;
+  url: string;
+  source: string;
+  publishedAt: string;
+  categoryId: CategoryId;
+  categoryName: string;
+  summary: string;
+  verificationStatus: 'verified' | 'pending' | 'unverified';
+  status: 'discovered' | 'drafted' | 'published' | 'rejected';
+  relevanceScore?: number;
+  draftArticleId?: string;
+  discoveredAt: string;
+}
+
+export interface AutomationSettings {
+  enabled: boolean;
+  mode: 'approval_required' | 'auto_publish';
+  fetchFrequencyHours: number;
+  maxArticlesPerRun: number;
+  approvedCategories: CategoryId[];
+  approvedSources: string[];
+  groqModel: string;
+  autoTagging: boolean;
+  strictDuplicateCheck: boolean;
+  lastRunAt?: string;
+}
+
+export interface ActivityLogEntry {
+  id: string;
+  timestamp: string;
+  action: 'scan' | 'generate' | 'auto_publish' | 'manual_publish' | 'reject' | 'error';
+  title: string;
+  details: string;
+  status: 'success' | 'warning' | 'error' | 'info';
+  articleSlug?: string;
 }
 
 export interface NewsletterSubscriber {

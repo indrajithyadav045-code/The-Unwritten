@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { ReadingProgressBar } from '../common/ReadingProgressBar';
+import { PublicChatbot } from '../common/PublicChatbot';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -11,6 +12,7 @@ interface LayoutProps {
 
 export const Layout: React.FC<LayoutProps> = ({ children, showReadingProgress = false }) => {
   const { pathname } = useLocation();
+  const isAdminRoute = pathname.startsWith('/admin');
 
   // Scroll to top on route change
   useEffect(() => {
@@ -25,6 +27,8 @@ export const Layout: React.FC<LayoutProps> = ({ children, showReadingProgress = 
         {children}
       </main>
       <Footer />
+      {/* Public Floating AI Editorial Companion (Restricted from Admin route) */}
+      {!isAdminRoute && <PublicChatbot />}
     </div>
   );
 };

@@ -83,60 +83,68 @@ export const AUTHORS: Author[] = [
 
 export const CATEGORIES: Category[] = [
   {
-    id: 'technology-ai',
-    name: 'Technology & Artificial Intelligence',
-    slug: 'technology-ai',
-    description: 'Autonomous systems, generative cognition, digital sovereignty, and the philosophical weight of synthetic intelligence.',
-    editorialLead: 'Scrutinizing the machinery that reshapes our cognitive frontiers.',
-    coverImage: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1400&q=80',
-  },
-  {
-    id: 'science-innovation',
-    name: 'Science & Innovation',
-    slug: 'science-innovation',
-    description: 'Frontier physics, neurobiology, quantum thermodynamics, and the poetic mysteries of empirical discovery.',
-    editorialLead: 'Dispatches from the boundaries of measurable reality.',
-    coverImage: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1400&q=80',
-  },
-  {
     id: 'cinema-filmmaking',
-    name: 'Cinema & Filmmaking',
+    name: 'Cinema / Filmmaking',
     slug: 'cinema-filmmaking',
-    description: 'Visual rhetoric, temporal rhythm, analog celluloid mastery, and critical dissections of global cinema.',
-    editorialLead: 'Light, shadow, and the architecture of time preserved in frames.',
+    description: 'Film analysis, directing, screenwriting, cinematography, editing, storytelling, film history, and visual rhetoric.',
+    editorialLead: 'Light, shadow, and the architecture of time preserved in photochemical frames.',
     coverImage: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1400&q=80',
   },
   {
     id: 'culture-society',
-    name: 'Culture & Society',
+    name: 'Culture / Society',
     slug: 'culture-society',
-    description: 'Urban architecture, communal memory, ritual, language evolution, and the fractures of modern hyper-connectivity.',
-    editorialLead: 'The subtle rituals and shifting tapestries of human coexistence.',
+    description: 'Culture, traditions, social issues, identity, history, human behaviour, and social change in an interconnected world.',
+    editorialLead: 'The subtle rituals, fractures, and shifting tapestries of human coexistence.',
     coverImage: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1400&q=80',
   },
   {
     id: 'ideas-perspectives',
-    name: 'Ideas & Perspectives',
+    name: 'Ideas / Perspectives',
     slug: 'ideas-perspectives',
-    description: 'Long-form philosophical essays, counter-intuitive reflections, and quiet examinations of perennial human dilemmas.',
-    editorialLead: 'Unorthodox viewpoints unconstrained by ephemeral consensus.',
+    description: 'Philosophy, opinions, thought-provoking essays, reflections, critical thinking, and original counter-intuitive perspectives.',
+    editorialLead: 'Unorthodox viewpoints and contemplation unconstrained by ephemeral consensus.',
     coverImage: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1400&q=80',
+  },
+  {
+    id: 'technology-ai',
+    name: 'Technology / Artificial Intelligence',
+    slug: 'technology-ai',
+    description: 'AI, software, computing, digital technology, emerging technologies, autonomous systems, and digital sovereignty.',
+    editorialLead: 'Scrutinizing the machinery and predictive models that reshape human cognition.',
+    coverImage: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1400&q=80',
+  },
+  {
+    id: 'books-literature',
+    name: 'Books / Literature',
+    slug: 'books-literature',
+    description: 'Book reviews, author profiles, literary analysis, reading recommendations, novel craft, and deep literary discussions.',
+    editorialLead: 'Meditations on paper, timeless prose, and the sacred architecture of the written word.',
+    coverImage: 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=1400&q=80',
   },
   {
     id: 'personal-stories',
     name: 'Personal Stories',
     slug: 'personal-stories',
-    description: 'Intimate memoirs, field notes from solitude, pilgrimages, and the tender fragility of individual experience.',
-    editorialLead: 'Quiet confessions and the singular geographies of personal truth.',
+    description: 'Personal experiences, memories, reflections, human stories, and life lessons preserving authentic voice and truth.',
+    editorialLead: 'Quiet confessions and the singular geographies of lived human experience.',
     coverImage: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1400&q=80',
   },
   {
     id: 'engineering-education',
-    name: 'Engineering & Education',
+    name: 'Engineering / Education',
     slug: 'engineering-education',
-    description: 'The pedagogy of building, foundational software craft, systems thinking, and mentoring the next generation of creators.',
-    editorialLead: 'The discipline of structure, elegance in restraint, and pedagogical wisdom.',
+    description: 'Electronics, mechanical and computing engineering, robotics, practical experiments, tutorials, and pedagogical craft.',
+    editorialLead: 'The discipline of structure, physical tinkering, and pedagogical wisdom.',
     coverImage: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1400&q=80',
+  },
+  {
+    id: 'science-innovation',
+    name: 'Science / Innovation',
+    slug: 'science-innovation',
+    description: 'Physics, chemistry, biology, astronomy, space exploration, scientific discoveries, research, and breakthroughs.',
+    editorialLead: 'Dispatches from the empirical frontiers and poetic mysteries of the physical universe.',
+    coverImage: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1400&q=80',
   },
 ];
 
@@ -457,6 +465,54 @@ I discovered that solitude is not the absence of company, but the presence of on
     viewsCount: 2450,
     clapsCount: 215,
     tags: ['Memoir', 'Solitude', 'Baltic', 'Slow Living', 'Personal Essay'],
+  },
+  {
+    id: 'article-8',
+    slug: 'the-sanctuary-of-the-physical-page-calvino-and-the-invisible-library',
+    title: 'The Sanctuary of the Physical Page: Calvino, Borges, and the Architecture of Solitary Reading',
+    subtitle: 'In an age of endless scrolling feeds, the physical book remains a revolutionary technology of contemplative silence.',
+    excerpt: 'An inquiry into Italo Calvino’s Invisible Cities and Borges’ infinite library, exploring why the boundary of the printed page creates a cognitive sanctuary that digital hyper-connectivity continually dissolves.',
+    content: `## The Technology of Fixed Edges
+
+Consider the miraculous engineering of a bound codex. Unlike a smartphone screen—whose boundaries are deceptive portals to infinite notifications, algorithmic advertisements, and divergent hyper-links—a book possesses fixed physical borders.
+
+When you open a printed volume, you enter an intentional perimeter. The words do not refresh. The typography does not shift to accommodate incoming messages. To read a book is to enter an agreement with another human consciousness across decades or centuries: for this hour, I surrender my distracted gaze to your structured vision.
+
+> "Reading is an approach to that which is about to exist, which no one yet knows what it will be." — Italo Calvino, *If on a winter's night a traveler*
+
+## The Labyrinth of Jorge Luis Borges
+
+In *The Library of Babel*, Jorge Luis Borges envisioned an infinite cosmos comprised of hexagonal galleries housing every possible 410-page book. For Borges, the tragedy was not scarcity of information, but its dreadful, cacophonous abundance. Without curation, discernment, and physical limitation, omniscience becomes indistinguishable from chaos.
+
+Today's internet is the realized architecture of Borges’ nightmare: an unending heap of fragmented utterances where truth is drowned beneath sheer informational volume.
+
+### Three Reasons the Physical Codex Endures
+
+1. **Spatial Memory**: Neuroscientists have documented that the tactile weight of turning paper pages builds a cognitive topographic map of arguments in human memory.
+2. **Defensive Isolation**: The book possesses no Wi-Fi chip; it cannot spy upon your reading cadence or sell your pause to marketing brokers.
+3. **Typographical Reverence**: Typesetters dedicate lifetimes to the balance of font weight, leading, and marginal breath.
+
+At *THE UNWRITTEN*, we view literature not merely as content consumption, but as a ritual of mental preservation. To pick up a novel is to declare that your attention is not for sale.`,
+    coverImage: 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=1600&q=80',
+    coverImageCaption: 'Hardbound volumes resting quietly in a private archival reading room.',
+    coverImageCredit: 'Photography / The Unwritten Press Archive',
+    categoryId: 'books-literature',
+    categoryName: 'Books / Literature',
+    author: AUTHORS[0], // Indrajit Yadav
+    readingTime: 7,
+    publishedAt: '2026-11-25T14:15:00Z',
+    status: 'published',
+    featured: false,
+    editorsPick: true,
+    trending: true,
+    viewsCount: 2950,
+    clapsCount: 236,
+    tags: ['Literature', 'Books', 'Borges', 'Calvino', 'Reading', 'Philosophy'],
+    seo: {
+      metaTitle: 'The Sanctuary of the Physical Page | The Unwritten',
+      metaDescription: 'A literary meditation on Italo Calvino, Borges, and why the physical book remains our greatest cognitive sanctuary.',
+      keywords: ['Literature', 'Books', 'Calvino', 'Borges', 'Reading', 'Indrajit Yadav'],
+    },
   },
 ];
 

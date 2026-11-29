@@ -1,6 +1,38 @@
-import { Article, Category, Author, NewsletterSubscriber, ContactMessage, PublicationSettings, CategoryId } from '../types';
+import { 
+  Article, Category, Author, NewsletterSubscriber, ContactMessage, 
+  PublicationSettings, CategoryId, NewsStory, AutomationSettings, 
+  ActivityLogEntry, ChatMessage 
+} from '../types';
 import { INITIAL_ARTICLES, CATEGORIES, AUTHORS, INITIAL_SETTINGS, INITIAL_SUBSCRIBERS } from './initialData';
 import { supabase, isSupabaseConfigured } from './supabase';
+
+export const DEFAULT_AUTOMATION_SETTINGS: AutomationSettings = {
+  enabled: false,
+  mode: 'approval_required',
+  fetchFrequencyHours: 6,
+  maxArticlesPerRun: 3,
+  approvedCategories: [
+    'cinema-filmmaking',
+    'culture-society',
+    'ideas-perspectives',
+    'technology-ai',
+    'books-literature',
+    'science-innovation',
+  ],
+  approvedSources: [
+    'arXiv AI & Mathematics',
+    'NASA & Astrophysics Feed',
+    'Nature Research Highlights',
+    'BBC Culture & Cinema',
+    'MIT Technology Review',
+    'Hacker News Architecture',
+    'The Criterion / Film Archive',
+    'Literary Hub & Book Reviews',
+  ],
+  groqModel: 'openai/gpt-oss-120b',
+  autoTagging: true,
+  strictDuplicateCheck: true,
+};
 
 const STORAGE_KEYS = {
   ARTICLES: 'the_unwritten_articles_v2',
@@ -11,6 +43,11 @@ const STORAGE_KEYS = {
   MESSAGES: 'the_unwritten_messages_v2',
   BOOKMARKS: 'the_unwritten_bookmarks_v1',
   CLAPS: 'the_unwritten_claps_v1',
+  NEWS_STORIES: 'the_unwritten_news_stories_v1',
+  AUTOMATION_SETTINGS: 'the_unwritten_automation_settings_v1',
+  ACTIVITY_LOG: 'the_unwritten_activity_log_v1',
+  PUBLIC_CHAT: 'the_unwritten_public_chat_session_v1',
+  ADMIN_CHAT: 'the_unwritten_admin_chat_session_v1',
 };
 
 class StorageService {
@@ -98,6 +135,14 @@ class StorageService {
     }
     if (list.length === 0) {
       list = this.getLocal<Article[]>(STORAGE_KEYS.ARTICLES, INITIAL_ARTICLES);
+    }
+
+    // Ensure all 8 baseline editorial articles exist in the archive
+    const existingIds = new Set(list.map(a => a.id));
+    for (const initArt of INITIAL_ARTICLES) {
+      if (!existingIds.has(initArt.id)) {
+        list.push(initArt);
+      }
     }
 
     // Ensure founder portrait is always the verified photo
@@ -192,7 +237,7 @@ class StorageService {
 
   // Categories & Authors
   public getCategories(): Category[] {
-    return this.getLocal<Category[]>(STORAGE_KEYS.CATEGORIES, CATEGORIES);
+    return CATEGORIES;
   }
 
   public getCategoryById(id: CategoryId | string): Category | undefined {
@@ -329,6 +374,149 @@ class StorageService {
     const updated = { ...current, ...settings };
     this.setLocal(STORAGE_KEYS.SETTINGS, updated);
     return updated;
+  }
+
+  // News Stories & Automated Monitoring
+  public getNewsStories(): NewsStory[] {
+    return this.getLocal<NewsStory[]>(STORAGE_KEYS.NEWS_STORIES, [
+      {
+        id: 'news-init-1',
+        title: 'DeepMind Unveils Next-Generation Structural Biology Architecture',
+        url: 'https://nature.com/articles/d41586-024-00123-x',
+        source: 'Nature Research Highlights',
+        publishedAt: new Date(Date.now() - 3600000 * 4).toISOString(),
+        categoryId: 'science-innovation',
+        categoryName: 'Science / Innovation',
+        summary: 'Empirical breakthroughs in protein-ligand conformational dynamics utilizing multi-modal topological diffusion models.',
+        verificationStatus: 'verified',
+        status: 'discovered',
+        relevanceScore: 94,
+        discoveredAt: new Date(Date.now() - 3600000 * 3).toISOString(),
+      },
+      {
+        id: 'news-init-2',
+        title: 'Restoring Chantal Akerman: 4K Photochemical Digitization of Jeanne Dielman',
+        url: 'https://criterion.com/current/posts/akerman-restoration-2026',
+        source: 'The Criterion / Film Archive',
+        publishedAt: new Date(Date.now() - 3600000 * 12).toISOString(),
+        categoryId: 'cinema-filmmaking',
+        categoryName: 'Cinema / Filmmaking',
+        summary: 'Archivists in Brussels complete a landmark negative scan from the camera master, re-evaluating slow cinema temporality.',
+        verificationStatus: 'verified',
+        status: 'discovered',
+        relevanceScore: 98,
+        discoveredAt: new Date(Date.now() - 3600000 * 10).toISOString(),
+      },
+      {
+        id: 'news-init-3',
+        title: 'The Borges Centennial Manuscript Rediscovered in Buenos Aires National Vaults',
+        url: 'https://lithub.com/borges-lost-notes-babel',
+        source: 'Literary Hub & Book Reviews',
+        publishedAt: new Date(Date.now() - 3600000 * 20).toISOString(),
+        categoryId: 'books-literature',
+        categoryName: 'Books / Literature',
+        summary: 'Unpublished handwritten annotations reveal Borges’ philosophical critique of automated indexing systems.',
+        verificationStatus: 'verified',
+        status: 'drafted',
+        relevanceScore: 96,
+        discoveredAt: new Date(Date.now() - 3600000 * 18).toISOString(),
+      }
+    ]);
+  }
+
+  public saveNewsStory(story: NewsStory): void {
+    const existing = this.getNewsStories();
+    const idx = existing.findIndex(s => s.id === story.id || s.url === story.url);
+    if (idx >= 0) {
+      existing[idx] = story;
+    } else {
+      existing.unshift(story);
+    }
+    this.setLocal(STORAGE_KEYS.NEWS_STORIES, existing);
+  }
+
+  public saveNewsStories(stories: NewsStory[]): void {
+    this.setLocal(STORAGE_KEYS.NEWS_STORIES, stories);
+  }
+
+  // Automation Settings
+  public getAutomationSettings(): AutomationSettings {
+    return this.getLocal<AutomationSettings>(STORAGE_KEYS.AUTOMATION_SETTINGS, DEFAULT_AUTOMATION_SETTINGS);
+  }
+
+  public saveAutomationSettings(settings: Partial<AutomationSettings>): AutomationSettings {
+    const current = this.getAutomationSettings();
+    const updated = { ...current, ...settings };
+    this.setLocal(STORAGE_KEYS.AUTOMATION_SETTINGS, updated);
+    return updated;
+  }
+
+  // Activity Log
+  public getActivityLog(): ActivityLogEntry[] {
+    return this.getLocal<ActivityLogEntry[]>(STORAGE_KEYS.ACTIVITY_LOG, [
+      {
+        id: 'log-1',
+        timestamp: new Date(Date.now() - 3600000 * 2).toISOString(),
+        action: 'scan',
+        title: 'Automated News Feed Scan Completed',
+        details: 'Scanned 8 configured RSS feeds. Discovered 3 verified stories matching active categories.',
+        status: 'success',
+      },
+      {
+        id: 'log-2',
+        timestamp: new Date(Date.now() - 3600000 * 1).toISOString(),
+        action: 'generate',
+        title: 'Draft Synthesized by Groq AI',
+        details: 'Generated draft article on Borges Manuscript for Books / Literature. Saved in review queue (Mode A).',
+        status: 'info',
+        articleSlug: 'the-borges-centennial-manuscript',
+      }
+    ]);
+  }
+
+  public logActivity(
+    action: ActivityLogEntry['action'], 
+    title: string, 
+    details: string, 
+    status: ActivityLogEntry['status'] = 'info', 
+    articleSlug?: string
+  ): void {
+    const current = this.getActivityLog();
+    const newEntry: ActivityLogEntry = {
+      id: `log-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      timestamp: new Date().toISOString(),
+      action,
+      title,
+      details,
+      status,
+      articleSlug,
+    };
+    this.setLocal(STORAGE_KEYS.ACTIVITY_LOG, [newEntry, ...current].slice(0, 100));
+  }
+
+  // Chat Session Histories (Local Session Storage & State)
+  public getPublicChatHistory(): ChatMessage[] {
+    return this.getLocal<ChatMessage[]>(STORAGE_KEYS.PUBLIC_CHAT, []);
+  }
+
+  public savePublicChatHistory(messages: ChatMessage[]): void {
+    this.setLocal(STORAGE_KEYS.PUBLIC_CHAT, messages);
+  }
+
+  public clearPublicChatHistory(): void {
+    localStorage.removeItem(STORAGE_KEYS.PUBLIC_CHAT);
+  }
+
+  public getAdminChatHistory(): ChatMessage[] {
+    return this.getLocal<ChatMessage[]>(STORAGE_KEYS.ADMIN_CHAT, []);
+  }
+
+  public saveAdminChatHistory(messages: ChatMessage[]): void {
+    this.setLocal(STORAGE_KEYS.ADMIN_CHAT, messages);
+  }
+
+  public clearAdminChatHistory(): void {
+    localStorage.removeItem(STORAGE_KEYS.ADMIN_CHAT);
   }
 
   // Reset to demo defaults
