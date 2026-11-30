@@ -45,10 +45,21 @@
       ]
     }
   ],
-  "crons": [
-    {
-      "path": "/api/news/cron",
-      "schedule": "0 */4 * * *"
+  "functions": {
+    "api/news/cron.ts": {
+      "maxDuration": 60,
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
     }
-  ]
+  },
+  "schedules": {
+    "newsroom-scanner": {
+      "schedule": "0 */4 * * *",
+      "timezone": "Asia/Kolkata",
+      "function": "api/news/cron"
+    }
+  }
 }
