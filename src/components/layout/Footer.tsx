@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Coffee, ArrowUp, Github, Mail, Linkedin, Instagram, Globe, ExternalLink } from 'lucide-react';
+import { ArrowUp, Github, Mail, Linkedin, Instagram, Globe, ExternalLink } from 'lucide-react';
 import { CATEGORIES } from '../../lib/initialData';
 import { BuyMeACoffeeModal } from '../common/BuyMeACoffeeModal';
 import { NewsletterCard } from '../common/NewsletterCard';
@@ -52,13 +52,12 @@ export const Footer: React.FC = () => {
             </p>
 
             <div className="pt-2">
-              <button
-                onClick={() => setIsCoffeeOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-editorial-accent text-white text-xs uppercase tracking-wider font-medium hover:bg-white hover:text-editorial-dark transition-colors"
-              >
-                <Coffee className="w-3.5 h-3.5" />
-                <span>Support on Buy Me a Coffee</span>
-              </button>
+              <a href="https://www.buymeacoffee.com/indrajit.yadav" target="_blank" rel="noopener noreferrer">
+                <img
+                  src="https://img.buymeacoffee.com/button-api/?text=Buy Me A Coffe&emoji=☕&slug=indrajit.yadav&button_colour=FFDD00&font_colour=000000&font_family=Comic&outline_colour=000000&coffee_colour=ffffff"
+                  alt="Buy me a coffee"
+                />
+              </a>
             </div>
           </div>
 

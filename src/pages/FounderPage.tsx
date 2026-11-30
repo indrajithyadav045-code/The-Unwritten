@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
-  Linkedin, Github, Instagram, Globe, Mail, Coffee, 
+  Linkedin, Github, Instagram, Globe, Mail, 
   ExternalLink, Sparkles, BookOpen, Film, Cpu, Compass, PenTool 
 } from 'lucide-react';
 import { Article, Author } from '../types';
@@ -137,14 +137,12 @@ export const FounderPage: React.FC = () => {
                   <span>Email Founder</span>
                 </a>
 
-                <button
-                  type="button"
-                  onClick={() => setIsCoffeeOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-sans font-semibold bg-[#FFDD00] text-black hover:bg-[#F0D000] transition-colors"
-                >
-                  <Coffee className="w-3.5 h-3.5" />
-                  <span>Buy Me a Coffee</span>
-                </button>
+                <a href="https://www.buymeacoffee.com/indrajit.yadav" target="_blank" rel="noopener noreferrer">
+                  <img
+                    src="https://img.buymeacoffee.com/button-api/?text=Buy Me A Coffe&emoji=☕&slug=indrajit.yadav&button_colour=FFDD00&font_colour=000000&font_family=Comic&outline_colour=000000&coffee_colour=ffffff"
+                    alt="Buy me a coffee"
+                  />
+                </a>
               </div>
 
             </div>
