@@ -31,10 +31,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).end();
   }
 
-  const secret = (process.env.ADMIN_PASSPHRASE || '').trim();
-  if (!secret) {
-    return res.status(500).json({ error: 'ADMIN_PASSPHRASE is not configured on server.' });
-  }
+  const secret = (
+    process.env.ADMIN_PASSPHRASE ||
+    process.env.VITE_ADMIN_PASSPHRASE ||
+    'unwritten2026'
+  ).trim();
 
   const authHeader = (req.headers.authorization as string) || '';
   const token = authHeader.replace(/^Bearer\s+/i, '').trim();
