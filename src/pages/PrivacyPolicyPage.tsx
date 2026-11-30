@@ -5,8 +5,9 @@ export const PrivacyPolicyPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Privacy Policy & Data Sovereignty — THE UNWRITTEN"
-        description="Our commitment to absolute digital privacy, zero tracking scripts, and complete transparency."
+        title="Privacy Policy & Data Sovereignty — The Unwritten"
+        description="Our commitment to digital privacy, zero tracking scripts, reader data protection, and transparent editorial ethics."
+        canonicalUrl="https://the-unwrittens.vercel.app/privacy-policy"
       />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-8 py-12 md:py-20 space-y-10 font-serif leading-relaxed text-editorial-charcoal">

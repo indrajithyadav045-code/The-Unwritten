@@ -11,8 +11,10 @@ export const AboutPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Our Manifesto & Editorial Ethos — THE UNWRITTEN"
-        description="The story and philosophy behind THE UNWRITTEN: an independent publication committed to slow journalism, intellectual depth, and aesthetic dignity."
+        title="Our Manifesto & Editorial Ethos — The Unwritten"
+        description="The story, mission, and philosophy behind The Unwritten: an independent publication committed to slow journalism, intellectual depth, and aesthetic dignity."
+        canonicalUrl="https://the-unwrittens.vercel.app/about"
+        keywords={["The Unwritten manifesto", "slow journalism philosophy", "independent journalism mission", "editorial ethos"]}
       />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-8 py-12 md:py-20 space-y-16">

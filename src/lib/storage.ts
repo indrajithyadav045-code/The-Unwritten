@@ -321,7 +321,7 @@ class StorageService {
 
   public async getArticleBySlug(slug: string): Promise<Article | undefined> {
     const articles = await this.getArticles();
-    return articles.find(a => a.slug === slug);
+    return articles.find(a => a.slug === slug || a.id === slug);
   }
 
   public async saveArticle(article: Article): Promise<Article> {

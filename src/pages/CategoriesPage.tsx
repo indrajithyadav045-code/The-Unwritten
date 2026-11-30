@@ -17,8 +17,10 @@ export const CategoriesPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Editorial Categories & Desks — THE UNWRITTEN"
-        description="Explore the seven core intellectual pillars of THE UNWRITTEN: Technology, Science, Cinema, Culture, Ideas, Personal Stories, and Engineering."
+        title="Editorial Desks & Pillars — The Unwritten"
+        description="Explore the core intellectual desks of The Unwritten: Technology & AI, Science & Innovation, Cinema & Filmmaking, Culture & Society, Ideas & Perspectives, and Engineering."
+        keywords={["The Unwritten categories", "editorial desks", "technology desk", "cinema desk", "philosophical essays", "slow journalism pillars"]}
+        canonicalUrl="https://the-unwrittens.vercel.app/categories"
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 md:py-16 space-y-12">

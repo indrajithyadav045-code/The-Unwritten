@@ -67,8 +67,10 @@ export const ArticlesPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Complete Editorial Archive — THE UNWRITTEN"
-        description="Browse all published essays, inquiries, critiques, and dispatches across our seven editorial desks."
+        title="Editorial Archive & Dispatches — The Unwritten"
+        description="Browse all published essays, inquiries, critiques, and investigative news dispatches across the editorial desks of The Unwritten."
+        keywords={["The Unwritten articles", "editorial archive", "slow journalism essays", "philosophical dispatches", "technology news archive"]}
+        canonicalUrl="https://the-unwrittens.vercel.app/articles"
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 md:py-16 space-y-10">

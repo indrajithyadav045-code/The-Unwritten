@@ -109,13 +109,17 @@ export const ArticleDetailsPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title={article.title}
+        title={`${article.title} — The Unwritten`}
         description={article.excerpt}
         ogImage={article.coverImage}
+        canonicalUrl={`https://the-unwrittens.vercel.app/article/${article.slug}`}
         type="article"
+        keywords={article.tags}
         articleData={{
           publishedTime: article.publishedAt,
+          modifiedTime: article.updatedAt || article.publishedAt,
           authorName: article.author.name,
+          authorUrl: article.author.isFounder ? 'https://the-unwrittens.vercel.app/founder' : undefined,
           section: article.categoryName,
           tags: article.tags,
         }}

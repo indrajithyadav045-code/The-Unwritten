@@ -40,6 +40,7 @@ export function App() {
                 <Route path="/support-us" element={<SupportUsPage />} />
                 <Route path="/search" element={<SearchResultsPage />} />
                 <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+                <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
                 <Route path="/terms" element={<TermsPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>

@@ -49,9 +49,11 @@ export const CategoryArchivePage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title={`${category.name} Archive — THE UNWRITTEN`}
+        title={`${category.name} — The Unwritten`}
         description={category.description}
         ogImage={category.coverImage}
+        canonicalUrl={`https://the-unwrittens.vercel.app/category/${category.id}`}
+        keywords={[category.name, `${category.name} news`, `${category.name} essays`, "The Unwritten"]}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 md:py-16 space-y-12">

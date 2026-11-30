@@ -82,8 +82,10 @@ export const ContactPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Contact & Submissions — THE UNWRITTEN"
-        description="Official correspondence directory for THE UNWRITTEN: General enquiries, editorial submissions, collaboration proposals, and partnerships."
+        title="Contact & Editorial Submissions — The Unwritten"
+        description="Official correspondence directory for The Unwritten: General enquiries, editorial pitches, author submissions, and collaboration proposals."
+        canonicalUrl="https://the-unwrittens.vercel.app/contact"
+        keywords={["The Unwritten contact", "editorial submissions", "pitch essay", "writer guidelines"]}
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-8 py-12 md:py-20 space-y-16">

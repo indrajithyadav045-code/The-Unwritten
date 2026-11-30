@@ -40,8 +40,22 @@ export const FounderPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Indrajit Yadav — Founder & Editor-in-Chief | THE UNWRITTEN"
-        description="Profile and published essays of Indrajit Yadav: engineering student, AI enthusiast, aspiring filmmaker, and founder of THE UNWRITTEN."
+        title="Indrajit Yadav — Founder & Editor-in-Chief | The Unwritten"
+        description="Profile and published essays of Indrajit Yadav: engineering student, technology enthusiast, aspiring filmmaker, and founder of The Unwritten."
+        canonicalUrl="https://the-unwrittens.vercel.app/founder"
+        ogImage="https://the-unwrittens.vercel.app/founder-indrajit.jpg"
+        ogImageAlt="Indrajit Yadav — Founder of The Unwritten"
+        type="profile"
+        keywords={["Indrajit Yadav", "The Unwritten founder", "Indrajit Yadav essays", "filmmaker", "technology enthusiast"]}
+        profileData={{
+          name: "Indrajit Yadav",
+          jobTitle: "Founder & Editor-in-Chief",
+          image: "https://the-unwrittens.vercel.app/founder-indrajit.jpg",
+          sameAs: [
+            "https://www.buymeacoffee.com/indrajit.yadav",
+            "https://instagram.com/indrajit.dir"
+          ]
+        }}
       />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-8 py-12 md:py-20 space-y-16">

@@ -27,8 +27,10 @@ export const SupportUsPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Patronage & Buy Me a Coffee — THE UNWRITTEN"
-        description="Support independent, slow-journalism and long-form philosophical essays. Every cup of coffee directly funds original research, translation, and essays."
+        title="Patronage & Reader Support — The Unwritten"
+        description="Support independent slow journalism, investigative dispatches, and long-form essays. Sponsor writers directly without advertisements or paywalls."
+        canonicalUrl="https://the-unwrittens.vercel.app/support-us"
+        keywords={["The Unwritten patronage", "support independent journalism", "buy me a coffee Indrajit Yadav", "reader funded journalism"]}
       />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-8 py-12 md:py-20 space-y-16">

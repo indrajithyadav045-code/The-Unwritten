@@ -1,5 +1,9 @@
+# Robots.txt for The Unwritten (https://the-unwrittens.vercel.app/)
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /api/
 
-Sitemap: https://theunwritten.press/sitemap.xml
+# Host & Sitemap specification
+Host: https://the-unwrittens.vercel.app
+Sitemap: https://the-unwrittens.vercel.app/sitemap.xml

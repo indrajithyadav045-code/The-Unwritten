@@ -45,8 +45,21 @@ export const HomePage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="THE UNWRITTEN — Every thought deserves a story"
-        description="A premium independent digital publication exploring technology, art, cinema, science, philosophy, and human culture."
+        title="The Unwritten | Independent Digital Publication"
+        description="The Unwritten is an independent digital publication dedicated to slow journalism, philosophical inquiry, technology news, cinema, and cultural criticism. Read the latest verified essays and investigative dispatches."
+        keywords={[
+          "The Unwritten",
+          "The Unwritten News",
+          "Latest News",
+          "independent digital publication",
+          "slow journalism",
+          "investigative dispatches",
+          "technology news",
+          "culture essays",
+          "philosophical inquiry",
+          "film critiques"
+        ]}
+        canonicalUrl="https://the-unwrittens.vercel.app/"
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 md:py-12 space-y-16 md:space-y-24">

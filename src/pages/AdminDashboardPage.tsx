@@ -243,7 +243,7 @@ Continue unfolding your perspective...`,
   if (!isAuthenticated) {
     return (
       <div className="min-h-[80vh] flex items-center justify-center p-4">
-        <SeoHead title="Editorial CMS Login — THE UNWRITTEN" />
+        <SeoHead title="Editorial CMS Login — The Unwritten" noindex={true} />
         <div className="w-full max-w-md bg-white border border-editorial-border p-8 rounded-sm shadow-xl space-y-6">
           <div className="text-center space-y-2">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-parchment-200 text-editorial-dark mb-1">
@@ -305,7 +305,7 @@ Continue unfolding your perspective...`,
 
   return (
     <div className="min-h-screen bg-[#FAF7F2]">
-      <SeoHead title="CMS Dashboard — THE UNWRITTEN" />
+      <SeoHead title="CMS Dashboard — The Unwritten" noindex={true} />
 
       {/* Admin Top Bar */}
       <div className="bg-[#171615] text-[#FCFAF7] border-b border-editorial-dark px-4 sm:px-8 py-3.5 flex items-center justify-between font-sans text-xs">

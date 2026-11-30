@@ -5,8 +5,9 @@ export const TermsPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Terms of Service & Syndication — THE UNWRITTEN"
-        description="Terms and conditions governing the readership, fair use, syndication, and intellectual copyright of THE UNWRITTEN."
+        title="Terms of Publication & Syndication — The Unwritten"
+        description="Terms and conditions governing readership, editorial syndication, copyright protection, and intellectual property of The Unwritten."
+        canonicalUrl="https://the-unwrittens.vercel.app/terms"
       />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-8 py-12 md:py-20 space-y-10 font-serif leading-relaxed text-editorial-charcoal">

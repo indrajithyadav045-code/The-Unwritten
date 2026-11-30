@@ -60,8 +60,10 @@ export const SearchResultsPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title={`Search Results: ${query || 'All Articles'} — THE UNWRITTEN`}
-        description={`Search queries and articles across THE UNWRITTEN editorial archive.`}
+        title={`Search Results: ${query || 'All Articles'} — The Unwritten`}
+        description={`Search queries and articles across The Unwritten editorial archive.`}
+        canonicalUrl="https://the-unwrittens.vercel.app/search"
+        noindex={true}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 md:py-16 space-y-10">
