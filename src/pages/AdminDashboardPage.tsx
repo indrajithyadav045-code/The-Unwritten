@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { 
   Plus, Edit, Trash2, Eye, EyeOff, Calendar, Save, Check, 
   X, Search, Download, Users, FileText, Settings, Shield, 
-  ExternalLink, Sparkles, RefreshCw, Layers, Lock, Unlock, Database, Coffee
+  ExternalLink, Sparkles, RefreshCw, Layers, Lock, Unlock, Database, Coffee,
+  Newspaper
 } from 'lucide-react';
 import { Article, Category, Author, NewsletterSubscriber, PublicationSettings, CategoryId } from '../types';
 import { storage } from '../lib/storage';
@@ -11,6 +12,8 @@ import { MarkdownRenderer } from '../components/article/MarkdownRenderer';
 import { SeoHead } from '../components/common/SeoHead';
 import { isSupabaseConfigured, SUPABASE_SQL_SCHEMA } from '../lib/supabase';
 import { AiEditorialStudio } from '../components/admin/AiEditorialStudio';
+import { NewsroomAutomation } from '../components/admin/NewsroomAutomation';
+import { aiApi } from '../lib/aiApi';
 
 export const AdminDashboardPage: React.FC = () => {
   // Authentication State
@@ -19,9 +22,10 @@ export const AdminDashboardPage: React.FC = () => {
   });
   const [passphrase, setPassphrase] = useState('');
   const [authError, setAuthError] = useState('');
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   // Dashboard Tab
-  const [activeTab, setActiveTab] = useState<'articles' | 'editor' | 'ai_studio' | 'subscribers' | 'settings' | 'schema'>('articles');
+  const [activeTab, setActiveTab] = useState<'articles' | 'newsroom' | 'editor' | 'ai_studio' | 'subscribers' | 'settings' | 'schema'>('articles');
 
   // Data
   const [articles, setArticles] = useState<Article[]>([]);
@@ -59,32 +63,38 @@ export const AdminDashboardPage: React.FC = () => {
 
   useEffect(() => {
     if (isAuthenticated) {
-      refreshData();
+      aiApi.verifyAdminSession().then(valid => {
+        if (!valid) {
+          handleLogout();
+        } else {
+          refreshData();
+        }
+      });
     }
   }, [isAuthenticated]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Editorial authorization passphrase verification
-    const customPassphrase = import.meta.env.VITE_ADMIN_PASSPHRASE;
-    const isAuthorized = 
-      (customPassphrase && passphrase.trim() === customPassphrase.trim()) ||
-      passphrase.trim() === 'unwritten2026' || 
-      passphrase.trim() === 'admin';
+    if (!passphrase.trim()) return;
 
-    if (isAuthorized) {
+    setIsLoggingIn(true);
+    setAuthError('');
+
+    try {
+      await aiApi.loginAdmin(passphrase.trim());
       setIsAuthenticated(true);
-      sessionStorage.setItem('the_unwritten_admin_auth', 'true');
-      sessionStorage.setItem('the_unwritten_admin_auth_passphrase', passphrase.trim());
-      setAuthError('');
-    } else {
-      setAuthError('Invalid credentials. Access denied.');
+      setPassphrase('');
+    } catch (err: unknown) {
+      setAuthError(err instanceof Error ? err.message : 'Invalid credentials. Access denied.');
+    } finally {
+      setIsLoggingIn(false);
     }
   };
 
   const handleLogout = () => {
     setIsAuthenticated(false);
     sessionStorage.removeItem('the_unwritten_admin_auth');
+    sessionStorage.removeItem('the_unwritten_admin_token');
     sessionStorage.removeItem('the_unwritten_admin_auth_passphrase');
   };
 
@@ -273,9 +283,10 @@ Continue unfolding your perspective...`,
 
             <button
               type="submit"
-              className="w-full py-3 bg-editorial-dark text-parchment-50 text-xs uppercase tracking-widest font-sans font-semibold hover:bg-editorial-accent transition-colors"
+              disabled={isLoggingIn}
+              className="w-full py-3 bg-editorial-dark text-parchment-50 text-xs uppercase tracking-widest font-sans font-semibold hover:bg-editorial-accent transition-colors disabled:opacity-50"
             >
-              Authorize Access
+              {isLoggingIn ? 'Verifying Authorization...' : 'Authorize Access'}
             </button>
           </form>
         </div>
@@ -349,6 +360,21 @@ Continue unfolding your perspective...`,
             >
               <FileText className="w-4 h-4" />
               <span>Articles ({articles.length})</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('newsroom')}
+              className={`pb-2.5 transition-colors border-b-2 flex items-center gap-2 ${
+                activeTab === 'newsroom'
+                  ? 'border-editorial-accent text-editorial-accent'
+                  : 'border-transparent text-editorial-muted hover:text-editorial-dark'
+              }`}
+            >
+              <Newspaper className="w-4 h-4 text-editorial-accent" />
+              <span>Newsroom Automation</span>
+              <span className="px-1.5 py-0.5 bg-editorial-accent text-white text-[9px] rounded-sm font-bold uppercase">
+                Wire Engine
+              </span>
             </button>
 
             <button
@@ -1236,7 +1262,20 @@ Continue unfolding your perspective...`,
           </div>
         )}
 
-        {/* 6. AI EDITORIAL STUDIO & AUTOMATED NEWS DASHBOARD TAB */}
+        {/* 6. NEWSROOM AUTOMATION TAB */}
+        {activeTab === 'newsroom' && (
+          <NewsroomAutomation
+            categories={categories}
+            onOpenArticleInEditor={(art) => {
+              setEditingArticle(art);
+              setActiveTab('editor');
+            }}
+            onRefreshArticles={refreshData}
+            showNotification={showNotification}
+          />
+        )}
+
+        {/* 7. AI EDITORIAL STUDIO */}
         {activeTab === 'ai_studio' && (
           <AiEditorialStudio
             categories={categories}

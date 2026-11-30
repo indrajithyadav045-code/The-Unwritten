@@ -1,7 +1,8 @@
 import { 
   Article, Category, Author, NewsletterSubscriber, ContactMessage, 
   PublicationSettings, CategoryId, NewsStory, AutomationSettings, 
-  ActivityLogEntry, ChatMessage 
+  ActivityLogEntry, ChatMessage, NewsSource, NewsItem, NewsVerification,
+  NewsJob, NewsroomStats
 } from '../types';
 import { INITIAL_ARTICLES, CATEGORIES, AUTHORS, INITIAL_SETTINGS, INITIAL_SUBSCRIBERS } from './initialData';
 import { supabase, isSupabaseConfigured } from './supabase';
@@ -9,30 +10,183 @@ import { supabase, isSupabaseConfigured } from './supabase';
 export const DEFAULT_AUTOMATION_SETTINGS: AutomationSettings = {
   enabled: false,
   mode: 'approval_required',
-  fetchFrequencyHours: 6,
+  fetchFrequencyHours: 4,
   maxArticlesPerRun: 3,
   approvedCategories: [
+    'india-governance',
+    'world-diplomacy',
+    'business-economy',
+    'sports',
+    'technology-ai',
+    'science-innovation',
     'cinema-filmmaking',
     'culture-society',
     'ideas-perspectives',
-    'technology-ai',
     'books-literature',
-    'science-innovation',
   ],
   approvedSources: [
-    'arXiv AI & Mathematics',
-    'NASA & Astrophysics Feed',
-    'Nature Research Highlights',
-    'BBC Culture & Cinema',
+    'The Hindu National & Governance',
+    'Press Information Bureau (PIB)',
+    'BBC World News',
+    'Al Jazeera English News',
+    'MarketWatch Global Economics',
+    'Financial Express Economy',
+    'ESPN Sports Global',
+    'BBC Sport Headlines',
+    'arXiv AI & Computing Research',
     'MIT Technology Review',
-    'Hacker News Architecture',
-    'The Criterion / Film Archive',
+    'NASA Science Releases',
+    'Nature Research Highlights',
+    'BBC Culture & Entertainment',
     'Literary Hub & Book Reviews',
   ],
   groqModel: 'openai/gpt-oss-120b',
   autoTagging: true,
   strictDuplicateCheck: true,
 };
+
+export const DEFAULT_NEWS_SOURCES: NewsSource[] = [
+  {
+    id: 'src-hindu-gov',
+    name: 'The Hindu National & Governance',
+    feedUrl: 'https://www.thehindu.com/news/national/feeder/default.rss',
+    desk: 'india-governance',
+    countryOrRegion: 'India',
+    reliabilityLevel: 'tier_1',
+    feedType: 'rss',
+    enabled: true,
+  },
+  {
+    id: 'src-pib-gov',
+    name: 'Press Information Bureau (PIB)',
+    feedUrl: 'https://archive.pib.gov.in/rss/rssreleases.aspx',
+    desk: 'india-governance',
+    countryOrRegion: 'India',
+    reliabilityLevel: 'official',
+    feedType: 'press_release',
+    enabled: true,
+  },
+  {
+    id: 'src-bbc-world',
+    name: 'BBC World News',
+    feedUrl: 'https://feeds.bbci.co.uk/news/world/rss.xml',
+    desk: 'world-diplomacy',
+    countryOrRegion: 'Global',
+    reliabilityLevel: 'tier_1',
+    feedType: 'rss',
+    enabled: true,
+  },
+  {
+    id: 'src-aljazeera',
+    name: 'Al Jazeera English News',
+    feedUrl: 'https://www.aljazeera.com/xml/rss/all.xml',
+    desk: 'world-diplomacy',
+    countryOrRegion: 'Global',
+    reliabilityLevel: 'tier_1',
+    feedType: 'rss',
+    enabled: true,
+  },
+  {
+    id: 'src-marketwatch',
+    name: 'MarketWatch Global Economics',
+    feedUrl: 'https://feeds.content.dowjones.io/public/rss/mw_topstories',
+    desk: 'business-economy',
+    countryOrRegion: 'Global',
+    reliabilityLevel: 'tier_1',
+    feedType: 'rss',
+    enabled: true,
+  },
+  {
+    id: 'src-finexp-econ',
+    name: 'Financial Express Economy',
+    feedUrl: 'https://www.financialexpress.com/economy/feed/',
+    desk: 'business-economy',
+    countryOrRegion: 'India / Global',
+    reliabilityLevel: 'tier_1',
+    feedType: 'rss',
+    enabled: true,
+  },
+  {
+    id: 'src-espn-sport',
+    name: 'ESPN Sports Global',
+    feedUrl: 'https://www.espn.com/espn/rss/news',
+    desk: 'sports',
+    countryOrRegion: 'Global',
+    reliabilityLevel: 'tier_1',
+    feedType: 'rss',
+    enabled: true,
+  },
+  {
+    id: 'src-bbc-sport',
+    name: 'BBC Sport Headlines',
+    feedUrl: 'https://feeds.bbci.co.uk/sport/rss.xml',
+    desk: 'sports',
+    countryOrRegion: 'Global',
+    reliabilityLevel: 'tier_1',
+    feedType: 'rss',
+    enabled: true,
+  },
+  {
+    id: 'src-arxiv-ai',
+    name: 'arXiv AI & Computing Research',
+    feedUrl: 'https://rss.arxiv.org/rss/cs.AI',
+    desk: 'technology-ai',
+    countryOrRegion: 'Global',
+    reliabilityLevel: 'official',
+    feedType: 'atom',
+    enabled: true,
+  },
+  {
+    id: 'src-mit-tech',
+    name: 'MIT Technology Review',
+    feedUrl: 'https://www.technologyreview.com/feed/',
+    desk: 'technology-ai',
+    countryOrRegion: 'Global',
+    reliabilityLevel: 'tier_1',
+    feedType: 'rss',
+    enabled: true,
+  },
+  {
+    id: 'src-nasa-sci',
+    name: 'NASA Science Releases',
+    feedUrl: 'https://www.nasa.gov/news-release/feed/',
+    desk: 'science-innovation',
+    countryOrRegion: 'Global',
+    reliabilityLevel: 'official',
+    feedType: 'rss',
+    enabled: true,
+  },
+  {
+    id: 'src-nature-res',
+    name: 'Nature Research Highlights',
+    feedUrl: 'https://www.nature.com/nature.rss',
+    desk: 'science-innovation',
+    countryOrRegion: 'Global',
+    reliabilityLevel: 'official',
+    feedType: 'rss',
+    enabled: true,
+  },
+  {
+    id: 'src-bbc-culture',
+    name: 'BBC Culture & Entertainment',
+    feedUrl: 'https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml',
+    desk: 'cinema-filmmaking',
+    countryOrRegion: 'Global',
+    reliabilityLevel: 'tier_1',
+    feedType: 'rss',
+    enabled: true,
+  },
+  {
+    id: 'src-lithub',
+    name: 'Literary Hub & Book Reviews',
+    feedUrl: 'https://lithub.com/feed/',
+    desk: 'books-literature',
+    countryOrRegion: 'Global',
+    reliabilityLevel: 'tier_2',
+    feedType: 'rss',
+    enabled: true,
+  },
+];
 
 const STORAGE_KEYS = {
   ARTICLES: 'the_unwritten_articles_v3',
@@ -43,7 +197,10 @@ const STORAGE_KEYS = {
   MESSAGES: 'the_unwritten_messages_v2',
   BOOKMARKS: 'the_unwritten_bookmarks_v1',
   CLAPS: 'the_unwritten_claps_v1',
+  NEWS_SOURCES: 'the_unwritten_news_sources_v1',
+  NEWS_ITEMS: 'the_unwritten_news_items_v1',
   NEWS_STORIES: 'the_unwritten_news_stories_v1',
+  NEWS_JOBS: 'the_unwritten_news_jobs_v1',
   AUTOMATION_SETTINGS: 'the_unwritten_automation_settings_v1',
   ACTIVITY_LOG: 'the_unwritten_activity_log_v1',
   PUBLIC_CHAT: 'the_unwritten_public_chat_session_v1',
@@ -373,52 +530,39 @@ class StorageService {
     return updated;
   }
 
-  // News Stories & Automated Monitoring
+  // News Sources & Desks Management
+  public getNewsSources(): NewsSource[] {
+    return this.getLocal<NewsSource[]>(STORAGE_KEYS.NEWS_SOURCES, DEFAULT_NEWS_SOURCES);
+  }
+
+  public saveNewsSource(source: NewsSource): void {
+    const sources = this.getNewsSources();
+    const idx = sources.findIndex(s => s.id === source.id || s.feedUrl === source.feedUrl);
+    if (idx >= 0) {
+      sources[idx] = source;
+    } else {
+      sources.push(source);
+    }
+    this.setLocal(STORAGE_KEYS.NEWS_SOURCES, sources);
+  }
+
+  public deleteNewsSource(id: string): void {
+    const sources = this.getNewsSources().filter(s => s.id !== id);
+    this.setLocal(STORAGE_KEYS.NEWS_SOURCES, sources);
+  }
+
+  // News Stories & Automated Monitoring (Production real data)
   public getNewsStories(): NewsStory[] {
-    return this.getLocal<NewsStory[]>(STORAGE_KEYS.NEWS_STORIES, [
-      {
-        id: 'news-init-1',
-        title: 'DeepMind Unveils Next-Generation Structural Biology Architecture',
-        url: 'https://nature.com/articles/d41586-024-00123-x',
-        source: 'Nature Research Highlights',
-        publishedAt: new Date(Date.now() - 3600000 * 4).toISOString(),
-        categoryId: 'science-innovation',
-        categoryName: 'Science / Innovation',
-        summary: 'Empirical breakthroughs in protein-ligand conformational dynamics utilizing multi-modal topological diffusion models.',
-        verificationStatus: 'verified',
-        status: 'discovered',
-        relevanceScore: 94,
-        discoveredAt: new Date(Date.now() - 3600000 * 3).toISOString(),
-      },
-      {
-        id: 'news-init-2',
-        title: 'Restoring Chantal Akerman: 4K Photochemical Digitization of Jeanne Dielman',
-        url: 'https://criterion.com/current/posts/akerman-restoration-2026',
-        source: 'The Criterion / Film Archive',
-        publishedAt: new Date(Date.now() - 3600000 * 12).toISOString(),
-        categoryId: 'cinema-filmmaking',
-        categoryName: 'Cinema / Filmmaking',
-        summary: 'Archivists in Brussels complete a landmark negative scan from the camera master, re-evaluating slow cinema temporality.',
-        verificationStatus: 'verified',
-        status: 'discovered',
-        relevanceScore: 98,
-        discoveredAt: new Date(Date.now() - 3600000 * 10).toISOString(),
-      },
-      {
-        id: 'news-init-3',
-        title: 'The Borges Centennial Manuscript Rediscovered in Buenos Aires National Vaults',
-        url: 'https://lithub.com/borges-lost-notes-babel',
-        source: 'Literary Hub & Book Reviews',
-        publishedAt: new Date(Date.now() - 3600000 * 20).toISOString(),
-        categoryId: 'books-literature',
-        categoryName: 'Books / Literature',
-        summary: 'Unpublished handwritten annotations reveal Borges’ philosophical critique of automated indexing systems.',
-        verificationStatus: 'verified',
-        status: 'drafted',
-        relevanceScore: 96,
-        discoveredAt: new Date(Date.now() - 3600000 * 18).toISOString(),
-      }
-    ]);
+    return this.getLocal<NewsStory[]>(STORAGE_KEYS.NEWS_STORIES, []);
+  }
+
+  public getNewsJobs(): NewsJob[] {
+    return this.getLocal<NewsJob[]>(STORAGE_KEYS.NEWS_JOBS, []);
+  }
+
+  public saveNewsJob(job: NewsJob): void {
+    const jobs = this.getNewsJobs();
+    this.setLocal(STORAGE_KEYS.NEWS_JOBS, [job, ...jobs].slice(0, 50));
   }
 
   public saveNewsStory(story: NewsStory): void {

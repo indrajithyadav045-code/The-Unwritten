@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'http';
+import crypto from 'crypto';
 
 interface VercelRequest extends IncomingMessage {
   query: Record<string, string | string[]>;
@@ -56,36 +57,57 @@ When requested to generate an article, you MUST respond strictly with a valid JS
 `.trim(),
 };
 
-function getGroqApiKey(req: VercelRequest): string {
-  // Check server environment variables first
-  const serverKey = (
+function getGroqApiKey(): string {
+  return (
     process.env.GROQ_API_KEY ||
     process.env.GROQ_KEY ||
     process.env.GROQ_API_TOKEN ||
-    process.env.VITE_GROQ_API_KEY ||
     ''
   ).trim();
+}
 
-  if (serverKey) return serverKey;
-
-  // Optional client header fallback passed from authenticated admin UI
-  const headerKey = (req.headers['x-groq-key'] as string || '').trim();
-  if (headerKey) return headerKey;
-
-  return '';
+function safeEqual(a: string, b: string): boolean {
+  if (!a || !b) return false;
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
 }
 
 function verifyAdminAuth(req: VercelRequest): boolean {
+  const secret = (process.env.ADMIN_PASSPHRASE || '').trim();
+  if (!secret) return false;
+
   const authHeader = (req.headers.authorization as string) || (req.headers['x-admin-passphrase'] as string) || '';
   const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+  if (!token) return false;
 
-  const expected = (
-    process.env.ADMIN_PASSPHRASE ||
-    process.env.VITE_ADMIN_PASSPHRASE ||
-    'unwritten2026'
-  ).trim();
+  // 1. Direct match (constant time)
+  if (safeEqual(token, secret)) return true;
 
-  return token === expected || token === 'admin' || token === 'unwritten2026';
+  // 2. Signed session token
+  const parts = token.split('.');
+  if (parts.length === 2) {
+    try {
+      const [encodedPayload, providedSignature] = parts;
+      const decodedPayload = Buffer.from(encodedPayload, 'base64url').toString('utf8');
+      const expectedSignature = crypto.createHmac('sha256', secret).update(decodedPayload).digest('hex');
+
+      if (!safeEqual(providedSignature, expectedSignature)) return false;
+
+      const match = decodedPayload.match(/^the_unwritten_admin:(\d+)$/);
+      if (!match) return false;
+
+      const expiresAt = parseInt(match[1], 10);
+      if (Date.now() > expiresAt) return false;
+
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -95,7 +117,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,x-admin-passphrase,x-groq-key');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,x-admin-passphrase');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();

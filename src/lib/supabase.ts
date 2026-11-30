@@ -137,4 +137,102 @@ CREATE INDEX IF NOT EXISTS idx_articles_slug ON articles(slug);
 CREATE INDEX IF NOT EXISTS idx_articles_category ON articles(category_id);
 CREATE INDEX IF NOT EXISTS idx_articles_status ON articles(status);
 CREATE INDEX IF NOT EXISTS idx_articles_published ON articles(published_at DESC);
+
+-- ====================================================================
+-- NEWSROOM AUTOMATION ADDITIONS
+-- ====================================================================
+
+-- Extend Articles with provenance & verification
+ALTER TABLE articles ADD COLUMN IF NOT EXISTS source_links TEXT[] DEFAULT ARRAY[]::TEXT[];
+ALTER TABLE articles ADD COLUMN IF NOT EXISTS primary_source_name TEXT;
+ALTER TABLE articles ADD COLUMN IF NOT EXISTS source_published_at TIMESTAMPTZ;
+ALTER TABLE articles ADD COLUMN IF NOT EXISTS ai_assisted BOOLEAN DEFAULT FALSE;
+ALTER TABLE articles ADD COLUMN IF NOT EXISTS editorial_verification_status TEXT DEFAULT 'editorial_verified';
+ALTER TABLE articles ADD COLUMN IF NOT EXISTS review_status TEXT DEFAULT 'approved';
+ALTER TABLE articles ADD COLUMN IF NOT EXISTS publication_provenance JSONB DEFAULT '{}'::jsonb;
+
+-- News Sources Table
+CREATE TABLE IF NOT EXISTS news_sources (
+  id TEXT PRIMARY KEY DEFAULT uuid_generate_v4()::text,
+  name TEXT NOT NULL,
+  feed_url TEXT NOT NULL UNIQUE,
+  desk TEXT NOT NULL,
+  country_or_region TEXT NOT NULL DEFAULT 'Global',
+  reliability_level TEXT NOT NULL DEFAULT 'tier_1',
+  feed_type TEXT NOT NULL DEFAULT 'rss',
+  enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  last_successful_scan TIMESTAMPTZ,
+  last_error TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- News Items (Discovered Stories Pipeline)
+CREATE TABLE IF NOT EXISTS news_items (
+  id TEXT PRIMARY KEY DEFAULT uuid_generate_v4()::text,
+  canonical_url TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  normalized_title TEXT NOT NULL,
+  content_fingerprint TEXT NOT NULL,
+  source_id TEXT,
+  source_name TEXT NOT NULL,
+  original_published_at TIMESTAMPTZ NOT NULL,
+  summary TEXT NOT NULL,
+  raw_content TEXT,
+  suggested_category_id TEXT,
+  suggested_category_name TEXT NOT NULL,
+  verification_status TEXT NOT NULL DEFAULT 'pending',
+  verification_confidence INT DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'discovered',
+  draft_article_id TEXT,
+  discovered_at TIMESTAMPTZ DEFAULT NOW(),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- News Verifications Table
+CREATE TABLE IF NOT EXISTS news_verifications (
+  id TEXT PRIMARY KEY DEFAULT uuid_generate_v4()::text,
+  news_item_id TEXT NOT NULL REFERENCES news_items(id) ON DELETE CASCADE,
+  status TEXT NOT NULL,
+  confidence_score INT NOT NULL DEFAULT 50,
+  confirmed_facts JSONB NOT NULL DEFAULT '[]'::jsonb,
+  claims_and_opinions JSONB NOT NULL DEFAULT '[]'::jsonb,
+  conflicting_information JSONB NOT NULL DEFAULT '[]'::jsonb,
+  corroborating_sources JSONB NOT NULL DEFAULT '[]'::jsonb,
+  evidence_urls TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+  requires_human_approval BOOLEAN NOT NULL DEFAULT TRUE,
+  sensitive_topics_detected TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+  verification_notes TEXT,
+  verified_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- News Jobs Table
+CREATE TABLE IF NOT EXISTS news_jobs (
+  id TEXT PRIMARY KEY DEFAULT uuid_generate_v4()::text,
+  job_type TEXT NOT NULL,
+  status TEXT NOT NULL,
+  stories_discovered INT DEFAULT 0,
+  stories_verified INT DEFAULT 0,
+  drafts_generated INT DEFAULT 0,
+  articles_published INT DEFAULT 0,
+  failed_sources JSONB DEFAULT '[]'::jsonb,
+  details JSONB DEFAULT '{}'::jsonb,
+  error_message TEXT,
+  started_at TIMESTAMPTZ DEFAULT NOW(),
+  completed_at TIMESTAMPTZ
+);
+
+-- Editorial Activity Logs Table
+CREATE TABLE IF NOT EXISTS editorial_activity_logs (
+  id TEXT PRIMARY KEY DEFAULT uuid_generate_v4()::text,
+  action TEXT NOT NULL,
+  title TEXT NOT NULL,
+  details TEXT NOT NULL,
+  status TEXT NOT NULL,
+  entity_id TEXT,
+  entity_type TEXT,
+  actor TEXT DEFAULT 'AI Editorial System',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
 `;

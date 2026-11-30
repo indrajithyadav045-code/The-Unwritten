@@ -65,6 +65,22 @@ function localApiPlugin(): Plugin {
         (req as any).query = Object.fromEntries(url.searchParams.entries());
 
         try {
+          if (pathname === '/api/auth/login') {
+            const mod = await import('./api/auth/login');
+            return mod.default(req as any, res as any);
+          }
+          if (pathname === '/api/auth/verify') {
+            const mod = await import('./api/auth/verify');
+            return mod.default(req as any, res as any);
+          }
+          if (pathname === '/api/news/sources') {
+            const mod = await import('./api/news/sources');
+            return mod.default(req as any, res as any);
+          }
+          if (pathname === '/api/news/publish') {
+            const mod = await import('./api/news/publish');
+            return mod.default(req as any, res as any);
+          }
           if (pathname === '/api/chat/public') {
             const mod = await import('./api/chat/public');
             return mod.default(req as any, res as any);

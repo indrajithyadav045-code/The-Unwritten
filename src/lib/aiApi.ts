@@ -37,36 +37,95 @@ export interface AdminGenerateResponse {
 
 export interface NewsScanResponse {
   success: boolean;
-  scannedCount: number;
-  processedCount: number;
+  jobId?: string;
+  scannedSourcesCount?: number;
+  discoveredCount: number;
+  verifiedCount?: number;
+  draftsGeneratedCount?: number;
+  articlesPublishedCount?: number;
   drafts: Array<{
     story: {
       title: string;
-      url: string;
+      link: string;
+      url?: string;
       source: string;
       pubDate: string;
       categoryId: CategoryId;
       categoryName: string;
-      relevanceScore: number;
+      desk?: string;
+      canonicalUrl?: string;
+      fingerprint?: string;
+    };
+    verification: {
+      isRelevant: boolean;
+      confidenceScore: number;
+      verificationStatus: string;
+      categoryId: CategoryId;
+      categoryName: string;
+      confirmedFacts: string[];
+      claimsAndOpinions: string[];
+      conflictingInformation: string[];
+      sensitiveTopicsDetected: string[];
+      requiresHumanApproval: boolean;
+      editorialAngle: string;
+      suggestedHeadline: string;
     };
     generatedArticle: Partial<Article>;
     publishingModeApplied: 'published' | 'draft';
   }>;
+  failedSources?: { name: string; url: string; error: string }[];
+  timestamp?: string;
 }
 
 class AiApiService {
   private getAuthHeader(): Record<string, string> {
-    const token = sessionStorage.getItem('the_unwritten_admin_auth_passphrase') || 'unwritten2026';
-    const customGroqKey = localStorage.getItem('the_unwritten_groq_api_key') || sessionStorage.getItem('the_unwritten_groq_api_key') || '';
-    const headers: Record<string, string> = {
+    const token = sessionStorage.getItem('the_unwritten_admin_token') || sessionStorage.getItem('the_unwritten_admin_auth_passphrase') || '';
+    return {
       'Authorization': `Bearer ${token}`,
       'x-admin-passphrase': token,
       'Content-Type': 'application/json',
     };
-    if (customGroqKey) {
-      headers['x-groq-key'] = customGroqKey;
+  }
+
+  /**
+   * Server-Verified Admin Login
+   */
+  public async loginAdmin(passphrase: string): Promise<{ success: boolean; token: string; expiresAt: number }> {
+    const response = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ passphrase }),
+    });
+
+    if (!response.ok) {
+      const errorMessage = await this.parseResponseError(response, 'Authentication failed');
+      throw new Error(errorMessage);
     }
-    return headers;
+
+    const data = await response.json();
+    if (data.token) {
+      sessionStorage.setItem('the_unwritten_admin_token', data.token);
+      sessionStorage.setItem('the_unwritten_admin_auth', 'true');
+      sessionStorage.setItem('the_unwritten_admin_auth_passphrase', passphrase);
+    }
+    return data;
+  }
+
+  /**
+   * Check if current session token is valid on server
+   */
+  public async verifyAdminSession(): Promise<boolean> {
+    const token = sessionStorage.getItem('the_unwritten_admin_token') || sessionStorage.getItem('the_unwritten_admin_auth_passphrase');
+    if (!token) return false;
+
+    try {
+      const response = await fetch('/api/auth/verify', {
+        headers: this.getAuthHeader(),
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
   }
 
   private async parseResponseError(response: Response, defaultPrefix: string): Promise<string> {
@@ -272,6 +331,80 @@ class AiApiService {
 
     if (!response.ok) {
       const errorMessage = await this.parseResponseError(response, 'News scan failed');
+      throw new Error(errorMessage);
+    }
+
+    return response.json();
+  }
+
+  /**
+   * Publish an Approved Article (Server-Side Verified)
+   */
+  public async publishArticle(options: {
+    article: Partial<Article>;
+    newsItemId?: string;
+    approverName?: string;
+  }): Promise<{ success: boolean; article: Article; publishedAt: string }> {
+    const response = await fetch('/api/news/publish', {
+      method: 'POST',
+      headers: this.getAuthHeader(),
+      body: JSON.stringify(options),
+    });
+
+    if (!response.ok) {
+      const errorMessage = await this.parseResponseError(response, 'Publication failed');
+      throw new Error(errorMessage);
+    }
+
+    return response.json();
+  }
+
+  /**
+   * Fetch News Sources from Server / Database
+   */
+  public async fetchNewsSources(): Promise<{ success: boolean; sources: any[] }> {
+    const response = await fetch('/api/news/sources', {
+      method: 'GET',
+      headers: this.getAuthHeader(),
+    });
+
+    if (!response.ok) {
+      const errorMessage = await this.parseResponseError(response, 'Failed to fetch news sources');
+      throw new Error(errorMessage);
+    }
+
+    return response.json();
+  }
+
+  /**
+   * Save / Update a News Source
+   */
+  public async saveNewsSource(source: any): Promise<{ success: boolean; source: any }> {
+    const response = await fetch('/api/news/sources', {
+      method: 'POST',
+      headers: this.getAuthHeader(),
+      body: JSON.stringify({ source }),
+    });
+
+    if (!response.ok) {
+      const errorMessage = await this.parseResponseError(response, 'Failed to save news source');
+      throw new Error(errorMessage);
+    }
+
+    return response.json();
+  }
+
+  /**
+   * Delete a News Source
+   */
+  public async deleteNewsSource(id: string): Promise<{ success: boolean }> {
+    const response = await fetch(`/api/news/sources?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: this.getAuthHeader(),
+    });
+
+    if (!response.ok) {
+      const errorMessage = await this.parseResponseError(response, 'Failed to delete news source');
       throw new Error(errorMessage);
     }
 

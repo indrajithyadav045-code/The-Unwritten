@@ -146,6 +146,38 @@ export const CATEGORIES: Category[] = [
     editorialLead: 'Dispatches from the empirical frontiers and poetic mysteries of the physical universe.',
     coverImage: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1400&q=80',
   },
+  {
+    id: 'india-governance',
+    name: 'India & Governance',
+    slug: 'india-governance',
+    description: 'Constitutional law, public policy, institutional reforms, democratic governance, civic infrastructure, and federal affairs.',
+    editorialLead: 'Critical inquiry into policy, institutional integrity, and democratic evolution.',
+    coverImage: 'https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=1400&q=80',
+  },
+  {
+    id: 'world-diplomacy',
+    name: 'World & Diplomacy',
+    slug: 'world-diplomacy',
+    description: 'Geopolitics, multilateral treaties, international diplomacy, global trade pacts, sovereign security, and cross-border cooperation.',
+    editorialLead: 'Unraveling the currents of global power, diplomatic statecraft, and human migration.',
+    coverImage: 'https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&w=1400&q=80',
+  },
+  {
+    id: 'business-economy',
+    name: 'Business & Economy',
+    slug: 'business-economy',
+    description: 'Macroeconomics, fiscal policy, monetary systems, supply chains, capital allocation, labor markets, and sustainable industry.',
+    editorialLead: 'Illuminating markets, financial currents, and the architecture of shared prosperity.',
+    coverImage: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1400&q=80',
+  },
+  {
+    id: 'sports',
+    name: 'Sports',
+    slug: 'sports',
+    description: 'Tactical analysis, athletic psychology, tournament history, cultural sociology of games, and human physical endurance.',
+    editorialLead: 'Celebrating athleticism, human limits, and the cultural theatre of competition.',
+    coverImage: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1400&q=80',
+  },
 ];
 
 export const INITIAL_ARTICLES: Article[] = [];

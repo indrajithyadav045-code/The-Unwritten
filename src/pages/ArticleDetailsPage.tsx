@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Clock, Calendar, Bookmark, Heart, ArrowLeft, ArrowRight, Share2, Coffee, Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Clock, Calendar, Bookmark, Heart, ArrowLeft, ArrowRight, Share2, Coffee, Check, ChevronLeft, ChevronRight, ShieldCheck, ExternalLink } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Article } from '../types';
 import { storage } from '../lib/storage';
@@ -233,6 +233,46 @@ export const ArticleDetailsPage: React.FC = () => {
               </Link>
             ))}
           </div>
+
+          {/* Source Attribution & Editorial Disclosure */}
+          {(article.sourceLinks?.length || article.primarySourceName || article.aiAssisted) && (
+            <div className="my-8 p-5 bg-white border border-editorial-border rounded-sm shadow-sm space-y-2.5 font-sans text-xs">
+              <div className="flex items-center justify-between border-b border-editorial-border/60 pb-2">
+                <span className="font-display font-bold uppercase tracking-wider text-editorial-dark text-[11px] flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-editorial-accent" />
+                  <span>Editorial Attribution & Verification</span>
+                </span>
+                {article.aiAssisted && (
+                  <span className="px-2 py-0.5 text-[9px] uppercase tracking-wider font-bold bg-parchment-200 text-editorial-dark rounded-sm">
+                    AI-Assisted Dispatch
+                  </span>
+                )}
+              </div>
+              <p className="text-editorial-muted font-serif leading-relaxed text-[11px]">
+                {article.primarySourceName ? `Primary reporting sourced from ${article.primarySourceName}. ` : ''}
+                This dispatch was analyzed, fact-corroborated, and synthesized under the editorial supervision of Indrajit Yadav for THE UNWRITTEN.
+              </p>
+              {article.sourceLinks && article.sourceLinks.length > 0 && (
+                <div className="pt-1">
+                  <span className="font-semibold text-editorial-dark block mb-1 text-[11px]">Original Source Dispatches:</span>
+                  <div className="flex flex-wrap gap-2">
+                    {article.sourceLinks.map((link, idx) => (
+                      <a
+                        key={idx}
+                        href={link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-editorial-accent hover:underline font-mono text-[11px] bg-parchment-50 px-2 py-1 border border-editorial-border rounded-sm"
+                      >
+                        <span className="truncate max-w-xs">{link}</span>
+                        <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Reader Actions: Claps, Bookmarks, Share */}
           <div className="my-10 p-6 bg-white border border-editorial-border rounded-sm flex items-center justify-between gap-4">

@@ -30,11 +30,45 @@ export function checkRateLimit(clientIp: string, maxRequests: number = 30, windo
   return true;
 }
 
+import crypto from 'crypto';
+
 export function verifyAdminAuth(authHeader: string | undefined): boolean {
   if (!authHeader) return false;
   const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-  const expectedPassphrase = (process.env.ADMIN_PASSPHRASE || process.env.VITE_ADMIN_PASSPHRASE || 'unwritten2026').trim();
-  return token === expectedPassphrase || token === 'admin' || token === 'unwritten2026';
+  const secret = (process.env.ADMIN_PASSPHRASE || '').trim();
+  if (!secret || !token) return false;
+
+  const bufProvided = Buffer.from(token);
+  const bufExpected = Buffer.from(secret);
+  if (bufProvided.length === bufExpected.length && crypto.timingSafeEqual(bufProvided, bufExpected)) {
+    return true;
+  }
+
+  // Check signed session token format: <payload>.<sig>
+  const parts = token.split('.');
+  if (parts.length === 2) {
+    try {
+      const [encodedPayload, providedSignature] = parts;
+      const decodedPayload = Buffer.from(encodedPayload, 'base64url').toString('utf8');
+      const expectedSignature = crypto.createHmac('sha256', secret).update(decodedPayload).digest('hex');
+
+      const bufSigProvided = Buffer.from(providedSignature);
+      const bufSigExpected = Buffer.from(expectedSignature);
+      if (bufSigProvided.length !== bufSigExpected.length || !crypto.timingSafeEqual(bufSigProvided, bufSigExpected)) {
+        return false;
+      }
+
+      const match = decodedPayload.match(/^the_unwritten_admin:(\d+)$/);
+      if (!match) return false;
+
+      const expiresAt = parseInt(match[1], 10);
+      return Date.now() <= expiresAt;
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
 }
 
 export async function callGroqChat(options: {

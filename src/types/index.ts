@@ -6,7 +6,11 @@ export type CategoryId =
   | 'books-literature'
   | 'personal-stories'
   | 'engineering-education'
-  | 'science-innovation';
+  | 'science-innovation'
+  | 'india-governance'
+  | 'world-diplomacy'
+  | 'business-economy'
+  | 'sports';
 
 export interface Category {
   id: CategoryId;
@@ -69,10 +73,119 @@ export interface Article {
   seo?: SeoMetadata;
   sourceLinks?: string[];
   sourceName?: string;
+  primarySourceName?: string;
   sourcePublishedAt?: string;
   aiGenerated?: boolean;
+  aiAssisted?: boolean;
+  editorialVerificationStatus?: 'pending' | 'corroborated' | 'partially_verified' | 'conflicting' | 'unverified' | 'rejected' | 'editorial_verified';
+  reviewStatus?: 'pending_review' | 'approved' | 'rejected' | 'published';
+  publicationProvenance?: {
+    verifiedBy?: string;
+    corroboratingSources?: string[];
+    aiModelUsed?: string;
+    generationTimestamp?: string;
+    humanApprovedBy?: string;
+    factChecked?: boolean;
+  };
   createdAt?: string;
   updatedAt?: string;
+}
+
+export type NewsVerificationStatus = 
+  | 'pending'
+  | 'corroborated'
+  | 'partially_verified'
+  | 'conflicting'
+  | 'unverified'
+  | 'rejected';
+
+export type NewsItemStatus = 
+  | 'discovered'
+  | 'verified'
+  | 'drafted'
+  | 'pending_review'
+  | 'auto_publish_eligible'
+  | 'approved'
+  | 'published'
+  | 'rejected';
+
+export interface NewsSource {
+  id: string;
+  name: string;
+  feedUrl: string;
+  desk: CategoryId;
+  countryOrRegion: string;
+  reliabilityLevel: 'tier_1' | 'tier_2' | 'official' | 'independent';
+  feedType: 'rss' | 'atom' | 'api' | 'press_release';
+  enabled: boolean;
+  lastSuccessfulScan?: string;
+  lastError?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface NewsItem {
+  id: string;
+  canonicalUrl: string;
+  title: string;
+  normalizedTitle: string;
+  contentFingerprint: string;
+  sourceId?: string;
+  sourceName: string;
+  originalPublishedAt: string;
+  summary: string;
+  rawContent?: string;
+  suggestedCategoryId: CategoryId;
+  suggestedCategoryName: string;
+  verificationStatus: NewsVerificationStatus;
+  verificationConfidence: number; // 0-100
+  status: NewsItemStatus;
+  draftArticleId?: string;
+  discoveredAt: string;
+  createdAt?: string;
+  updatedAt?: string;
+  verificationDetails?: NewsVerification;
+}
+
+export interface NewsVerification {
+  id: string;
+  newsItemId: string;
+  status: NewsVerificationStatus;
+  confidenceScore: number;
+  confirmedFacts: string[];
+  claimsAndOpinions: string[];
+  conflictingInformation: string[];
+  corroboratingSources: { title: string; url: string; publisher: string }[];
+  evidenceUrls: string[];
+  requiresHumanApproval: boolean;
+  sensitiveTopicsDetected: string[];
+  verificationNotes: string;
+  verifiedAt: string;
+}
+
+export interface NewsJob {
+  id: string;
+  jobType: 'scheduled_cron' | 'manual_scan' | 'single_source_scan' | 'draft_batch';
+  status: 'running' | 'completed' | 'failed' | 'partial';
+  storiesDiscovered: number;
+  storiesVerified: number;
+  draftsGenerated: number;
+  articlesPublished: number;
+  failedSources: { name: string; url: string; error: string }[];
+  details?: Record<string, any>;
+  errorMessage?: string;
+  startedAt: string;
+  completedAt?: string;
+}
+
+export interface NewsroomStats {
+  totalDiscovered: number;
+  pendingVerification: number;
+  draftsAwaitingApproval: number;
+  publishedNewsCount: number;
+  lastSuccessfulScan?: string;
+  failedJobsCount: number;
+  activeSourcesCount: number;
 }
 
 export interface ChatMessage {

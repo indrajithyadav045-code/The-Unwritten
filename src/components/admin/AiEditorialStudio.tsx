@@ -240,10 +240,11 @@ export const AiEditorialStudio: React.FC<AiEditorialStudioProps> = ({
       // Update news stories in storage
       if (res.drafts && res.drafts.length > 0) {
         for (const draftItem of res.drafts) {
+          const storyUrl = draftItem.story.link || draftItem.story.url || '';
           const story: NewsStory = {
             id: `story-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
             title: draftItem.story.title,
-            url: draftItem.story.url,
+            url: storyUrl,
             source: draftItem.story.source,
             publishedAt: draftItem.story.pubDate,
             categoryId: draftItem.story.categoryId,
@@ -251,7 +252,7 @@ export const AiEditorialStudio: React.FC<AiEditorialStudioProps> = ({
             summary: draftItem.story.title,
             verificationStatus: 'verified',
             status: draftItem.publishingModeApplied === 'published' ? 'published' : 'drafted',
-            relevanceScore: draftItem.story.relevanceScore,
+            relevanceScore: draftItem.verification?.confidenceScore || 85,
             discoveredAt: new Date().toISOString(),
           };
           storage.saveNewsStory(story);
@@ -277,7 +278,7 @@ export const AiEditorialStudio: React.FC<AiEditorialStudioProps> = ({
               clapsCount: 0,
               tags: draftItem.generatedArticle.tags || ['Dispatches'],
               aiGenerated: true,
-              sourceLinks: [draftItem.story.url],
+              sourceLinks: [storyUrl],
               sourceName: draftItem.story.source,
             };
             await storage.saveArticle(fullArticle);
@@ -285,16 +286,19 @@ export const AiEditorialStudio: React.FC<AiEditorialStudioProps> = ({
         }
       }
 
+      const discoveredCount = res.discoveredCount || res.scannedSourcesCount || 0;
+      const processedCount = res.drafts?.length || res.draftsGeneratedCount || 0;
+
       await onRefreshArticles();
       setNewsStories(storage.getNewsStories());
       storage.logActivity(
         'scan',
         'RSS News Feed Scan Completed',
-        `Scanned feeds. Discovered ${res.scannedCount} entries, generated ${res.processedCount} editorial drafts (Mode: ${automationSettings.mode}).`,
+        `Scanned feeds. Discovered ${discoveredCount} entries, generated ${processedCount} editorial drafts (Mode: ${automationSettings.mode}).`,
         'success'
       );
       setActivityLogs(storage.getActivityLog());
-      showNotification(`Scan complete! Processed ${res.processedCount} stories from trusted feeds.`);
+      showNotification(`Scan complete! Processed ${processedCount} stories from trusted feeds.`);
     } catch (err: unknown) {
       console.error('News scan error:', err);
       const msg = err instanceof Error ? err.message : 'Scan failed';
